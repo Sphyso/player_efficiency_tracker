@@ -139,9 +139,20 @@ if not selected_teams or not selected_positions:
     st.warning("Select at least one team and one position to see results.")
     st.stop()
 
-leaderboard = get_leaderboard(selected_teams, selected_positions, min_minutes)
+leaderboard = get_leaderboard(
+    selected_teams, selected_positions, min_minutes
+)
 
-tab1, tab2 = st.tabs(["Efficiency Leaderboard", "Disciplinary Risk"])
+if leaderboard.empty:
+    st.info(
+        "No players match the selected filters. "
+        "Try adjusting your team, position or minimum minutes."
+    )
+    st.stop()
+
+tab1, tab2 = st.tabs([
+    "Efficiency Leaderboard", "Disciplinary Risk"
+])
 
 with tab1:
     st.subheader("Top players by Goals + Assists per 90")
@@ -150,7 +161,12 @@ with tab1:
             "player_name", "team_name", "position", "minutes_played",
             "goals", "assists", "goals_assists_per_90",
         ]],
-        use_container_width=True,
+        column_config={
+            "goals_assists_per_90": st.column_config.NumberColumn(
+                format="%.2f"
+            ),
+        },
+        width="stretch",
     )
     st.bar_chart(
         leaderboard.head(15).set_index("player_name")["goals_assists_per_90"]
@@ -158,13 +174,20 @@ with tab1:
 
 with tab2:
     st.subheader("Highest disciplinary risk")
-    risk_sorted = leaderboard.sort_values("disciplinary_risk_per_90", ascending=False)
+    risk_sorted = leaderboard.sort_values(
+        "disciplinary_risk_per_90", ascending=False
+    )
     st.dataframe(
         risk_sorted[[
             "player_name", "team_name", "yellow_cards", "red_cards",
             "fouls_committed", "disciplinary_risk_per_90",
         ]],
-        use_container_width=True,
+        column_config={
+            "disciplinary_risk_per_90": st.column_config.NumberColumn(
+                format="%.2f"
+            ),
+        },
+        width="stretch",
     )
     st.bar_chart(
         risk_sorted.head(15).set_index("player_name")["disciplinary_risk_per_90"]

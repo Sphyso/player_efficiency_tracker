@@ -39,5 +39,5 @@ def get_matches(match_ids: list[int]) -> list[Match]:
     return matches
 
 
-# if __name__ == "__main__":
-#     print(get_matches([34,46,47,48,49,50,51]))
+if __name__ == "__main__":
+    print(get_matches([89]))
